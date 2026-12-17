@@ -61,10 +61,10 @@ allure-report: ## Generate and open Allure HTML report
 # ── Independent new test suite (Java, plain JUnit 5, no Cucumber) - does not run/affect the Cucumber suite above ──
 
 test-e2e-functional: ## Run the new plain-JUnit5 functional suite (requires OPENAI_API_KEY)
-	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest="com.demo.e2e.v2.functional.*"
+	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest=HealthApiTest,ChatConversationTest,WeatherToolCallingTest
 
 test-e2e-judge: ## Run the new LLM-as-a-judge suite: relevancy, faithfulness, actionability, security (requires OPENAI_API_KEY)
-	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest="com.demo.e2e.v2.judge.*"
+	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest=RelevancyJudgeTest,FaithfulnessJudgeTest,ActionabilityJudgeTest,SecurityJudgeTest
 
 test-e2e-performance: ## Run the new chat latency performance suite (requires OPENAI_API_KEY)
-	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest="com.demo.e2e.v2.performance.*"
+	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest=ChatLatencyPerformanceTest
