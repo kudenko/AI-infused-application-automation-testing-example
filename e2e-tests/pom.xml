@@ -153,5 +153,76 @@
         </plugins>
     </build>
 
+    <!--
+        Two mutually-exclusive profiles keep the existing Cucumber suite and the new
+        plain-JUnit5 v2 suite (com.demo.e2e.v2.**) from ever running in the same
+        `mvn test` invocation:
+          - cucumber-e2e (default): only CucumberRunnerTest, exactly today's behavior.
+          - junit5-e2e: only com.demo.e2e.v2.**, never CucumberRunnerTest.
+        Each profile's <includes>/<excludes> fully replace the base surefire config's
+        (empty) selection for that element, while configurationParameters/argLine/
+        systemPropertyVariables are inherited unchanged from the base <build> above.
+    -->
+    <profiles>
+        <profile>
+            <id>cucumber-e2e</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includes>
+                                <include>**/runner/CucumberRunnerTest.java</include>
+                            </includes>
+                            <excludes>
+                                <exclude>**/v2/**</exclude>
+                            </excludes>
+                            <!-- Defense in depth: class-name includes/excludes alone don't stop the
+                                 Cucumber JUnit Platform engine, which discovers .feature files on its
+                                 own via cucumber.glue/cucumber.features, independent of class filters. -->
+                            <excludeJUnit5Engines>
+                                <excludeJUnit5Engine>junit-jupiter</excludeJUnit5Engine>
+                            </excludeJUnit5Engines>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+
+        <profile>
+            <id>junit5-e2e</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <includes>
+                                <include>**/v2/**/*Test.java</include>
+                            </includes>
+                            <excludes>
+                                <exclude>**/runner/CucumberRunnerTest.java</exclude>
+                            </excludes>
+                            <!-- Critical: cucumber-junit-platform-engine registers the "cucumber" engine
+                                 globally on this module's classpath. It discovers .feature files via the
+                                 cucumber.glue/cucumber.features configurationParameters (still inherited
+                                 from the base surefire config below) regardless of class-name includes/
+                                 excludes - without this, Cucumber scenarios run alongside the v2 suite
+                                 even though CucumberRunnerTest.java itself is excluded above. -->
+                            <excludeJUnit5Engines>
+                                <excludeJUnit5Engine>cucumber</excludeJUnit5Engine>
+                                <excludeJUnit5Engine>junit-platform-suite</excludeJUnit5Engine>
+                            </excludeJUnit5Engines>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
+
     <!-- Spring AI 1.0.0 GA is on Maven Central; no extra repos needed -->
 </project>

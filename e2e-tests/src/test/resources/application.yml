@@ -1,2 +1,5 @@
 llm-agent:
   base-url: ${LLM_AGENT_URL:http://localhost:8001}
+  performance:
+    plain-chat-p95-ms: ${PLAIN_CHAT_P95_MS:4000}
+    tool-call-p95-ms: ${TOOL_CALL_P95_MS:10000}
