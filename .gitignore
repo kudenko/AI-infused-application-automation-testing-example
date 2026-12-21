@@ -20,6 +20,8 @@ env/
 .vscode/
 *.swp
 *.swo
+docs/
+NUL
 
 # OS
 .DS_Store

@@ -1,4 +1,4 @@
-.PHONY: help up down restart test test-unit test-llm test-deps openapi docs test-e2e-openai test-e2e-local test-e2e-smoke allure-report test-new-unit test-new-integration test-new test-e2e-functional test-e2e-judge test-e2e-performance
+.PHONY: help up down restart test test-unit test-llm test-deps openapi docs test-e2e-openai test-e2e-local test-e2e-smoke allure-report test-new-unit test-new-integration test-new test-e2e-functional test-e2e-judge test-e2e-judge-local-llm test-e2e-performance
 
 SERVICE_DIR := llm-agent-service
 
@@ -65,6 +65,9 @@ test-e2e-functional: ## Run the new plain-JUnit5 functional suite (requires OPEN
 
 test-e2e-judge: ## Run the new LLM-as-a-judge suite: relevancy, faithfulness, actionability, security (requires OPENAI_API_KEY)
 	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest=RelevancyJudgeTest,FaithfulnessJudgeTest,ActionabilityJudgeTest,SecurityJudgeTest
+
+test-e2e-judge-local-llm: ## Run the same LLM-as-a-judge suite graded by a local Lemonade LLM instead of OpenAI (requires Lemonade running, default http://127.0.0.1:13305)
+	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=local-llm-judge -Dtest=LocalLlmRelevancyJudgeTest,LocalLlmFaithfulnessJudgeTest,LocalLlmActionabilityJudgeTest,LocalLlmSecurityJudgeTest
 
 test-e2e-performance: ## Run the new chat latency performance suite (requires OPENAI_API_KEY)
 	cd $(E2E_DIR) && mvn clean test -P junit5-e2e -Dspring.profiles.active=openai -Dtest=ChatLatencyPerformanceTest
