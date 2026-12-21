@@ -1,0 +1,12 @@
+spring:
+  ai:
+    openai:
+      base-url: ${LEMONADE_JUDGE_BASE_URL:http://127.0.0.1:13305/api/v1}
+      api-key: ${LEMONADE_JUDGE_API_KEY:lm-local}
+      connect-timeout: ${AI_CONNECT_TIMEOUT:10s}
+      read-timeout: ${AI_READ_TIMEOUT:120s}
+      chat:
+        completions-path: /chat/completions
+        options:
+          model: ${LOCAL_LLM_JUDGE_MODEL:Qwen2.5-1.5B-Instruct-GGUF-Q8_0}
+          temperature: 0.0
